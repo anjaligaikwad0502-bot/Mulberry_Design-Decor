@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+
+# Credentials
+server/keys/
+
+# Build files
+dist/
+build/
+coverage/
+
+# Logs
+*.log
