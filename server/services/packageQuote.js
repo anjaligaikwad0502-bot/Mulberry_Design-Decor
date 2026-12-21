@@ -140,8 +140,33 @@ export async function normalizeCustomGallery(data, { allowAdjustments = true } =
       .filter((value) => typeof value === "string" && value.startsWith("mongo:"))
       .map((value) => value.slice(6));
   });
-  const cartIds = cart.filter((item) => item && item.k === "g").map((item) => String(item.id || ""));
+    const cartIds = cart.filter((item) => item && item.k === "g").map((item) => String(item.id || ""));
+
+  // Collect and validate extraItems from requirements
+  const extraItemsLines = [];
+  const fns = Array.isArray(data.fns) ? data.fns : [];
+  fns.forEach(f => {
+    const r = data.req && data.req[f];
+    if (r && Array.isArray(r.extraItems)) {
+      r.extraItems.forEach((it, idx) => {
+        if (it.name || it.amount) {
+          extraItemsLines.push({
+            k: 'ei',
+            fn: f,
+            idx,
+            label: String(it.name || 'Additional requirement').slice(0, 120),
+            note: f + ' · Extra requirement',
+            qty: 1,
+            unit: Math.max(0, Number(it.amount) || 0),
+            amt: Math.max(0, Number(it.amount) || 0)
+          });
+        }
+      });
+    }
+  });
+
   const allIds = [...new Set([...selectionIds, ...cartIds])];
+
   if (allIds.some((id) => !mongoose.isValidObjectId(id))) throw new Error("Selected gallery images must have valid image IDs.");
   if (!allIds.length) return { ...data, cart, galleryImages: [] };
 
@@ -189,9 +214,12 @@ export async function normalizeCustomGallery(data, { allowAdjustments = true } =
   let quote = data.quote;
   if (quote && typeof quote === "object" && (Array.isArray(quote.lines) || galleryCartItems.length)) {
     const upgradeById = new Map(normalizedCart.filter((item) => item && item.k === "g").map((item) => [item.id, item]));
-    const quotedUpgradeIds = new Set();
-    const lines = (Array.isArray(quote.lines) ? quote.lines : []).map((line) => {
+        const quotedUpgradeIds = new Set();
+    const lines = (Array.isArray(quote.lines) ? quote.lines : [])
+      .filter(line => line && line.k !== 'ei') // Remove existing ei lines to replace with validated ones
+      .map((line) => {
       if (!line || line.k !== "g") return line;
+
       const item = upgradeById.get(String(line.id || ""));
       if (!item) throw new Error("A quoted gallery upgrade is not in the customization cart.");
       if (quotedUpgradeIds.has(item.id)) throw new Error("A quoted gallery upgrade can only appear once.");
@@ -209,7 +237,7 @@ export async function normalizeCustomGallery(data, { allowAdjustments = true } =
         amt: item.price * item.qty,
       };
     });
-    for (const item of upgradeById.values()) {
+        for (const item of upgradeById.values()) {
       if (!quotedUpgradeIds.has(item.id)) {
         lines.push({
           ...item,
@@ -220,7 +248,12 @@ export async function normalizeCustomGallery(data, { allowAdjustments = true } =
         });
       }
     }
+
+    // Append validated extra items
+    lines.push(...extraItemsLines);
+
     const sub = lines.reduce((sum, line) => sum + Math.max(0, Number(line?.amt) || 0), 0);
+
     const adjustment = allowAdjustments ? Number(data.adj) || 0 : 0;
     const discount = allowAdjustments && data.disc?.t === "%"
       ? sub * (Number(data.disc.v) || 0) / 100
