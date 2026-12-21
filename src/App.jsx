@@ -1022,6 +1022,35 @@ function Home({pick, drivePhotos = [],onPlan}){
   <div className="columns-2 md:columns-3 gap-3">{gal.map((f,k)=><Rv key={k} className="mb-3 break-inside-avoid"><div className="group relative overflow-hidden rounded-2xl shadow-md"><Pic p={galP[k]} w={800} alt={f} className="w-full min-h-[12rem] group-hover:scale-105 transition duration-700"/><div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-forest-950/80 to-transparent text-white text-sm opacity-0 group-hover:opacity-100 transition">{f}</div></div></Rv>)}</div><p className="text-center text-xs text-stone-500 mt-3">Real photographs from the Mulberry wedding collection.</p>{lib.error&&<p className="text-center text-sm text-red-600 mt-2">Photos could not be loaded. <button type="button" onClick={lib.reload} className="underline">Try again</button></p>}</div></section>
  </div>}
 const R=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+
+const ExtraItemsList = ({ items = [], onChange }) => {
+  const addItem = () => onChange([...items, { name: '', amount: 0 }]);
+  const removeItem = (i) => onChange(items.filter((_, idx) => idx !== i));
+  const editItem = (i, fld, val) => {
+    const next = [...items];
+    next[i] = { ...next[i], [fld]: val };
+    onChange(next);
+  };
+  const total = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+
+  return <div className="space-y-2 mt-2">
+    {items.map((it, i) => <div key={i} className="flex gap-2 items-center">
+      <input className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-forest-800" placeholder="Item / Requirement" value={it.name} onChange={e => editItem(i, 'name', e.target.value)}/>
+      <div className="relative w-32">
+        <span className="absolute left-3 top-2 text-stone-400 text-sm">₹</span>
+        <input type="number" className="w-full border border-stone-300 rounded-lg pl-6 pr-3 py-2 text-sm focus:outline-none focus:border-forest-800" placeholder="Amount" value={it.amount || ''} onChange={e => editItem(i, 'amount', e.target.value === '' ? 0 : Number(e.target.value))}/>
+      </div>
+      <button type="button" onClick={() => removeItem(i)} className="p-2 text-red-500 hover:bg-red-50 rounded-full transition" title="Remove item">
+        <svg viewBox="0 0 20 20" className="w-5 h-5" fill="currentColor"><path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd"/></svg>
+      </button>
+    </div>)}
+    <div className="flex items-center justify-between mt-3">
+      <button type="button" onClick={addItem} className="text-forest-800 text-sm font-semibold hover:underline flex items-center gap-1"><span className="text-lg">+</span> Add More Item</button>
+      {items.length > 0 && <div className="text-sm font-semibold text-stone-700">Total additional: <span className="text-forest-900">{R(total)}</span></div>}
+    </div>
+  </div>;
+};
+
 const FN=['Simant Pujan','Engagement','Haldi','Mehndi','Roka','Sangeet','After Party','Vidhi','Varmala','Reception','Mangalashtak'];
 const CUSTOMIZE_FN=FN.filter(f=>!['Roka','Varmala'].includes(f));
 const CUSTOMIZE_IMAGE_FUNCTIONS=[
@@ -1071,7 +1100,7 @@ const raw=[
 const T0=raw.map((r,i)=>({id:i,fn:r[0],name:r[1],loc:r[2],style:r[3],price:r[4],pg:r[5],items:r[6],c:[r[7],r[8]],on:true,desc:`${r[3]} ${r[2].toLowerCase()} concept for ${r[0]}, featuring ${r[6].slice(0,2).join(' and ').toLowerCase()}.`}));
 const A=[{n:'Extra floral arch',p:12000},{n:'LED wall panel',p:6500},{n:'Photo booth',p:25000},{n:'Cold-pyro effects (set)',p:18000},{n:'Extra round table setup',p:3500}];
 const V0=[{id:0,name:'Big Pool',cap:300,kind:'Poolside',c:['#7dd3fc','#075985']},{id:1,name:'Swimming Pool',cap:200,kind:'Poolside',c:['#7dd3fc','#075985']},{id:2,name:'Vrindavan Lawn',cap:800,kind:'Outdoor lawn',c:['#86efac','#166534']},{id:3,name:'Peshwa Lawn',cap:600,kind:'Outdoor lawn',c:['#86efac','#166534']},{id:4,name:'Regal Hall',cap:400,kind:'Indoor hall',c:['#fcd34d','#92400e']},{id:5,name:'Crystal Hall',cap:350,kind:'Indoor hall',c:['#fcd34d','#92400e']},{id:6,name:'Indraprastha Lawn',cap:1000,kind:'Outdoor lawn',c:['#86efac','#166534']},{id:7,name:'Stone Palace',cap:500,kind:'Heritage palace',c:['#fda4af','#9f1239']},{id:8,name:'Queen Palace',cap:450,kind:'Heritage palace',c:['#fda4af','#9f1239']},{id:9,name:'Radha Krishna Mandir',cap:150,kind:'Temple venue',c:['#fdba74','#9a3412']},{id:10,name:'Imperial Lawn',cap:700,kind:'Outdoor lawn',c:['#86efac','#166534']}];
-const mk=(g,loc,style)=>({venue:{Indoor:4,Outdoor:2,Poolside:0}[loc],theme:null,guests:g,loc,style,stage:'Premium',seating:'Round tables',lighting:'Warm',extra:''});
+const mk=(g,loc,style)=>({venue:{Indoor:4,Outdoor:2,Poolside:0}[loc],theme:null,guests:g,loc,style,stage:'Premium',seating:'Round tables',lighting:'Warm',extra:'',extraItems:[]});
 const STY=['Traditional','Floral','Modern','Luxury','Contemporary'];
 const locOf=v=>/pool/i.test(v.name+v.kind)?'Poolside':/lawn|outdoor/i.test(v.name+v.kind)?'Outdoor':'Indoor';
 const DF={Haldi:['Outdoor','Floral'],Mehndi:['Outdoor','Modern'],Sangeet:['Indoor','Luxury'],Reception:['Indoor','Luxury'],Engagement:['Indoor','Luxury'],'After Party':['Indoor','Modern'],Varmala:['Outdoor','Luxury']};
@@ -1089,6 +1118,27 @@ function calc(d,T){
  if(c.k==='g'){const pr=Math.max(0,+c.price||0);return{...c,ci,label:c.title||'Gallery upgrade',note:(c.fn||'Function')+' · optional gallery upgrade',unit:pr,amt:pr*c.qty}}
  if(c.k==='d')return{...c,ci,label:`${c.fn} · ${c.section}`,note:`Finalized Drive photo: ${c.title}`,unit:0,amt:0};
  const a=A[c.id];return{...c,ci,label:a.n,note:'Variable item',unit:a.p,amt:a.p*c.qty}});
+
+ // Add extra items from requirements
+ (d.fns||[]).forEach(f => {
+  const r = d.req[f];
+  if (r && Array.isArray(r.extraItems)) {
+   r.extraItems.forEach((it, idx) => {
+    if (it.name || it.amount) {
+     lines.push({
+      k: 'ei',
+      fn: f,
+      idx,
+      label: it.name || 'Additional requirement',
+      note: f + ' · Extra requirement',
+      qty: 1,
+      unit: Number(it.amount) || 0,
+      amt: Number(it.amount) || 0
+     });
+    }
+   });
+  }
+ });
  const sub=lines.reduce((s,l)=>s+l.amt,0),disc=d.disc.t==='%'?sub*d.disc.v/100:+d.disc.v||0,base=Math.max(0,sub+(+d.adj||0)-disc),extra=base*.03,gst=(base+extra)*.18;
  return{lines,sub,disc,base,extra,gst,total:base+extra+gst}}
 const Btn=({p,...x})=><button {...x} className={(p?'bg-forest-800 text-white hover:bg-forest-900':'border border-stone-300 bg-white text-stone-800 hover:bg-stone-50')+' px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-40 '+(x.className||'')}/>;
@@ -1099,11 +1149,27 @@ const Swatch=({c,h='h-28',label,imgs,onOpen})=>{const has=!!(imgs&&imgs.some(Boo
 
 function Quote({d,set,T,ed,admin}){
  const q=calc(d,T);
- const setQ=(i,v)=>set({cart:d.cart.map((c,j)=>j===i?{...c,qty:Math.max(1,+v||1)}:c)});
+ const setQ=(l,v)=>{
+  if(l.k==='ei'){
+   const next=[...(d.req[l.fn].extraItems||[])];
+   next[l.idx]={...next[l.idx],amount:Number(v)||0};
+   set({req:{...d.req,[l.fn]:{...d.req[l.fn],extraItems:next}}});
+  } else {
+   set({cart:d.cart.map((c,j)=>j===l.ci?{...c,qty:Math.max(1,+v||1)}:c)});
+  }
+ };
+ const remove=(l)=>{
+  if(l.k==='ei'){
+   set({req:{...d.req,[l.fn]:{...d.req[l.fn],extraItems:d.req[l.fn].extraItems.filter((_,idx)=>idx!==l.idx)}}});
+  } else {
+   set({cart:d.cart.filter((_,j)=>j!==l.ci),...(l.k==='d'?{decorFinals:Object.fromEntries(Object.entries(d.decorFinals||{}).filter(([key])=>key!==l.id)),decorSelections:Object.fromEntries(Object.entries(d.decorSelections||{}).filter(([key])=>key!==l.id))}:{})});
+  }
+ };
+
  return <div className="text-sm">
   <table className="w-full"><thead><tr className="text-left text-stone-500 border-b"><th className="py-2">Item</th><th>Qty</th><th className="text-right">Amount</th></tr></thead><tbody>
   {q.lines.map((l,i)=><tr key={i} className="border-b align-top"><td className="py-2">{l.ph!=null&&<Pic k={l.ph} w={320} alt=""  className="w-12 h-12 rounded-lg object-cover float-left mr-2"/>}<b>{l.label}</b><div className="text-xs text-stone-500">{l.note}</div>{admin&&l.k==='x'&&<input type="number" placeholder="Override rate (₹)" value={l.od??''} onChange={e=>set({cart:d.cart.map((c,j)=>j===l.ci?{...c,od:e.target.value===''?null:+e.target.value}:c)})} className="mt-1 w-36 border border-stone-300 rounded px-2 py-1 text-xs"/>}</td>
-   <td>{ed?<span className="flex gap-1 items-center"><input type="number" min="1" value={l.qty} onChange={e=>setQ(l.ci,e.target.value)} className="w-16 border rounded px-2 py-1"/><button title="Remove line" className="text-red-700 px-1" onClick={()=>set({cart:d.cart.filter((_,j)=>j!==l.ci),...(l.k==='d'?{decorFinals:Object.fromEntries(Object.entries(d.decorFinals||{}).filter(([key])=>key!==l.id)),decorSelections:Object.fromEntries(Object.entries(d.decorSelections||{}).filter(([key])=>key!==l.id))}:{})})}>✕</button></span>:l.qty}</td><td className="text-right">{R(l.amt)}</td></tr>)}
+   <td>{ed?<span className="flex gap-1 items-center"><input type="number" min="1" value={l.qty} onChange={e=>setQ(l,e.target.value)} className="w-16 border rounded px-2 py-1"/><button title="Remove line" className="text-red-700 px-1" onClick={()=>remove(l)}>✕</button></span>:l.qty}</td><td className="text-right">{R(l.amt)}</td></tr>)}
   </tbody></table>
   <div className="mt-3 space-y-1">
    <div className="flex justify-between"><span>Subtotal</span><span>{R(q.sub)}</span></div>
@@ -1377,7 +1443,7 @@ function Client({S,up,onSignIn,onDrafts,onExplorePackages,canCompareDrafts}){con
     </>}
     {cp[f]&&cmp.length>=2&&ReactDOM.createPortal(<div className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/30 backdrop-blur-md" onClick={()=>setCp({...cp,[f]:false})}><div className="pop w-[min(96vw,1100px)] max-h-[92vh] overflow-auto rounded-3xl border border-white/30 bg-black/30 backdrop-blur-xl shadow-2xl p-4" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between mb-3 flex-wrap gap-2"><div><h3 className="serif text-2xl text-white [text-shadow:0_1px_6px_rgba(0,0,0,.5)]">Compare your {f} designs</h3><p className="text-xs text-white/80">{cmp.length} images side by side. Finalize the one you love.</p></div><Btn onClick={()=>setCp({...cp,[f]:false})}>Close</Btn></div><div className="flex gap-3 overflow-x-auto pb-2 w-max max-w-full mx-auto">{cmp.map(k=><div key={k} className="shrink-0 w-[min(78vw,330px)] text-center"><div className="rounded-2xl overflow-hidden shadow-lg bg-white/10 border border-white/30" style={{height:'min(58vh,440px)'}}><Pic k={k} w={640} alt="compare"  className="w-full h-full object-cover"/></div><div className="flex gap-2 justify-center mt-2 flex-wrap"><Btn p={fin===k} onClick={()=>finalize(k)}>{fin===k?'★ Final design':'Finalize this one'}</Btn><Btn onClick={()=>dropC(k)}>Remove</Btn></div></div>)}</div></div></div>,document.body)}
     {ask&&ask.f===f&&ReactDOM.createPortal(<div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/30 backdrop-blur-md"><div className="pop w-[min(94vw,460px)] rounded-3xl border border-white/30 bg-black/35 backdrop-blur-xl shadow-2xl p-5 text-center text-white"><Pic k={ask.k} w={640} alt="Your image"  className="w-full h-52 object-cover rounded-2xl mb-4"/>{ask.stage==='q'?<div><h3 className="serif text-2xl">Is this your final {f} design?</h3><p className="text-sm text-white/80 mt-1">You added one image to your cart. Is it finalized, or are you still searching?</p><div className="flex gap-2 justify-center mt-4 flex-wrap"><Btn p onClick={()=>{finalize(ask.k);setAsk(null)}}>Yes, finalize it</Btn><Btn onClick={()=>setAsk({...ask,stage:'tip'})}>No, I am still searching</Btn></div></div>:<div><h3 className="serif text-2xl">No problem, keep exploring</h3><p className="text-sm text-white/80 mt-1">Add more images with Add to cart (or Select), and use Load more images for extra ideas. With 2 or more images you can Compare them side by side and then finalize your favourite.</p><div className="flex justify-center mt-4"><Btn p onClick={()=>setAsk(null)}>Got it</Btn></div></div>}</div></div>,document.body)}
-    {fin!=null&&<><div className="grid md:grid-cols-2 gap-6 items-start"><div className="md:sticky md:top-20"><div className="rounded-3xl overflow-hidden shadow-lg border-2 border-gold-500 bg-white"><Pic k={fin} w={1200} alt={'Final '+f+' design'}  className="w-full object-cover" style={{height:'min(68vh,540px)'}}/><div className="p-3 flex items-center justify-between gap-2 flex-wrap"><div><b className="serif text-xl text-forest-900">★ Final {f} design</b><div className="text-xs text-stone-500">{st} style</div></div><Btn onClick={()=>setReq(f,{final:null})}>Change design</Btn></div></div></div><div className="rounded-2xl border border-stone-200 bg-white p-4"><h3 className="serif text-2xl text-forest-900">Additional requirements / items</h3><p className="text-xs text-stone-500 mt-1 mb-3">Add any extra requirements or items you would like Mulberry to consider for {f}.</p><textarea value={r.extra||''} onChange={e=>setReq(f,{extra:e.target.value})} className="w-full border border-stone-300 rounded-lg px-3 py-2" rows="5" maxLength="500" placeholder="Write your extra requirements or items here..."/></div></div>
+    {fin!=null&&<><div className="grid md:grid-cols-2 gap-6 items-start"><div className="md:sticky md:top-20"><div className="rounded-3xl overflow-hidden shadow-lg border-2 border-gold-500 bg-white"><Pic k={fin} w={1200} alt={'Final '+f+' design'}  className="w-full object-cover" style={{height:'min(68vh,540px)'}}/><div className="p-3 flex items-center justify-between gap-2 flex-wrap"><div><b className="serif text-xl text-forest-900">★ Final {f} design</b><div className="text-xs text-stone-500">{st} style</div></div><Btn onClick={()=>setReq(f,{final:null})}>Change design</Btn></div></div></div><div className="rounded-2xl border border-stone-200 bg-white p-4"><h3 className="serif text-2xl text-forest-900">Additional requirements / items</h3><p className="text-xs text-stone-500 mt-1 mb-3">Add any extra requirements or items you would like Mulberry to consider for {f}.</p><ExtraItemsList items={r.extraItems || []} onChange={val => setReq(f, { extraItems: val })} />{r.extra&&<div className="mt-3 text-sm text-stone-600 border-t pt-2"><b>Note:</b> {r.extra}</div>}</div></div>
      <div className="mt-8 space-y-5"><div><h3 className="serif text-2xl text-forest-900">Additional décor details</h3><p className="text-sm text-stone-500">Choose and finalize photos from these Drive folders. Your finalized choices will be included in the quotation.</p></div>{EXTRA_DECOR_SECTIONS.map(extraSection)}</div>
     </>}
    </div></div></div>})()}
@@ -1399,6 +1465,7 @@ function Client({S,up,onSignIn,onDrafts,onExplorePackages,canCompareDrafts}){con
    <div className="space-y-4">{d.fns.map((f,i)=>{const r=d.req[f]||{},v=S.V.find(x=>x.id===r.venue)||S.V[0],its=d.cart.filter(c=>c.k==='x'&&c.fn===f);return <Card key={f}><div className="grid md:grid-cols-[220px_1fr] gap-6 items-start">
     {r.final!=null?<Pic k={r.final} w={640} alt="Final design"  className="w-full h-48 object-cover rounded-2xl"/>:<div className="h-40 rounded-2xl bg-stone-100 flex items-center justify-center text-xs text-stone-500">No final design</div>}
     <div><h3 className="serif text-2xl text-forest-900">{f}</h3><div className="grid sm:grid-cols-2 gap-x-6 text-sm text-stone-700 mt-1"><div>Venue: {v.name}</div><div>Guests: {r.guests}</div><div>Decoration style: {r.style}</div><div>Stage: {r.stage}</div></div>{r.extra&&<p className="text-sm mt-1">Notes: {r.extra}</p>}
+    {r.extraItems && r.extraItems.length > 0 && <div className="text-sm mt-1"><b>Additional items:</b> {r.extraItems.map(it => `${it.name} (${R(it.amount)})`).join(', ')}</div>}
     <div className="text-sm mt-2"><b>Items:</b> {its.length?its.map(c=>c.item+(c.spec?' ('+c.spec+')':'')+' × '+c.qty).join(', '):'none added'}</div>
     <div className="flex gap-2 mt-3 flex-wrap"><Btn onClick={()=>set({step:3,sub:i,ret:7})}>Edit requirements</Btn><Btn onClick={()=>set({step:4,sub:i,ret:7,req:{...d.req,[f]:{...r,final:null}}})}>Change decoration</Btn></div></div></div></Card>})}</div>
    {d.cart.some(item=>item.k==='d')&&<Card><h3 className="serif text-xl text-forest-900 mb-3">Additional décor selections</h3><div className="space-y-3">{d.cart.filter(item=>item.k==='d').map(item=><div key={item.id} className="flex items-center gap-3 text-sm"><Pic k={item.ph} w={320} alt={item.section} className="w-20 h-16 rounded-lg object-cover"/><div className="flex-1"><b>{item.section}</b><div className="text-xs text-stone-500">{item.fn} · {item.title}</div></div><Btn onClick={()=>{const index=d.fns.indexOf(item.fn);set({step:4,sub:Math.max(index,0),ret:7})}}>Edit Inspiration</Btn></div>)}</div><p className="text-xs text-stone-500 mt-3">Finalized folder photos are included as selections in the quotation.</p></Card>}</div>}
@@ -1558,7 +1625,7 @@ function Admin({S,up,focus}){
  <div className="md:col-span-2">{!e?<Card className="text-stone-500">Select an enquiry to review it.</Card>:<Card><div className="flex justify-between flex-wrap gap-2"><h3 className="serif text-2xl">{e.name}</h3>{e.status==='Booked'?<span className="text-sm px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800">Booked · {e.weddingBookingRef}</span>:<Sel l="" o={ST} value={e.status} onChange={x=>patch({status:x.target.value})}/>}</div>
   <div className="grid sm:grid-cols-2 gap-x-4 text-sm my-3"><div>📞 {e.phone} <a href={waLink(e.phone,thankYouText(e.name,e.id))} target="_blank" rel="noopener noreferrer" className="ml-2 text-xs text-green-700 underline">Message on WhatsApp</a><div className="text-[11px] text-stone-400">{e.whatsapp==='sent'?'✓ Automatic WhatsApp sent':e.whatsapp==='failed'?'Automatic WhatsApp failed — use the link':'Automatic WhatsApp not connected yet'}</div><div className="text-[11px] text-stone-400">Mulberry notification: {e.whatsappNotification==='sent'?'sent':e.whatsappNotification==='failed'?'failed':e.whatsappNotification==='off'?'not configured':'pending'}</div></div><div>✉ {e.email||'—'}</div><div>Account email: <b>{e.accountEmail||'—'}</b></div><div>Culture: {e.culture||'—'}</div><div>Date: {e.date}</div><div>Chosen venue: {e.kind==='package'?(e.venueText||'To be discussed'):(S.V.find(x=>x.id===e.venue)||S.V[0]).name}</div></div>
   <div className="flex items-center gap-3 flex-wrap mb-3">{e.status==='Booked'?<span className="text-sm text-emerald-700">✓ Confirmed wedding booking {e.weddingBookingRef}</span>:!['Declined','Closed'].includes(e.status)&&<Btn p onClick={confirmBooking}>Confirm as wedding booking</Btn>}{bkMsg&&<span className="text-xs text-stone-500" role="status">{bkMsg}</span>}</div>
-  {e.kind==='package'?<PackageSummary e={e}/>:<><h4 className="font-semibold text-sm">Functions, guests & seating estimate</h4><ul className="text-sm mb-3">{e.fns.map(f=>{const r=e.req[f];return <li key={f} className="border-b py-1"><b>{f}</b>: {r.guests} guests (~{Math.ceil(r.guests/8)} tables of 8) · {(S.V.find(v=>v.id===(r.venue??e.venue))||S.V[0]).name} · {r.style} style · {r.stage} stage{(r.final??r.pick)!=null&&<Pic k={r.final??r.pick} w={320} alt="selected decor"  className="inline-block h-8 w-8 rounded-lg object-cover ml-2 align-middle"/>}{r.extra&&<i> — “{r.extra}”</i>}</li>})}</ul>
+  {e.kind==='package'?<PackageSummary e={e}/>:<><h4 className="font-semibold text-sm">Functions, guests & seating estimate</h4><ul className="text-sm mb-3">{e.fns.map(f=>{const r=e.req[f];return <li key={f} className="border-b py-1"><b>{f}</b>: {r.guests} guests (~{Math.ceil(r.guests/8)} tables of 8) · {(S.V.find(v=>v.id===(r.venue??e.venue))||S.V[0]).name} · {r.style} style · {r.stage} stage{(r.final??r.pick)!=null&&<Pic k={r.final??r.pick} w={320} alt="selected decor"  className="inline-block h-8 w-8 rounded-lg object-cover ml-2 align-middle"/>}{r.extra&&<i> — “{r.extra}”</i>}{r.extraItems && r.extraItems.length > 0 && <div className="ml-4 text-xs text-stone-600">Extras: {r.extraItems.map(it => `${it.name}: ${R(it.amount)}`).join(', ')}</div>}</li>})}</ul>
   {(e.galleryImages||[]).length>0&&<div className="mb-3"><h4 className="font-semibold text-sm mb-2">Selected MongoDB gallery images</h4><div className="flex flex-wrap gap-2">{e.galleryImages.map(img=><div key={img.id} className="w-24"><Pic k={'mongo:'+img.id} w={320} alt={img.title} className="w-24 h-16 rounded-lg object-cover"/><div className="text-[10px] text-stone-600 truncate">{img.title}</div></div>)}</div></div>}
   <h4 className="font-semibold text-sm mb-1">Quotation (employee can edit)</h4><Extras d={e} set={patch}/><Quote d={e} set={patch} T={S.T} ed admin/></>}
   <p className="text-xs text-stone-500 mt-2">Changes save automatically.</p></Card>}</div></div></>}
